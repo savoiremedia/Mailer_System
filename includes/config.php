@@ -11,6 +11,16 @@ if (file_exists($envFile)) {
     }
 }
 
+// Merge system environment (Render injects vars here, not into $_ENV)
+foreach ($_SERVER as $k => $v) {
+    if (str_starts_with($k, 'DB_') || str_starts_with($k, 'GRAPH_') || in_array($k, ['APP_URL', 'APP_PEPPER'])) {
+        $_ENV[$k] = $_ENV[$k] ?? $v;
+    }
+}
+foreach (['DB_HOST','DB_PORT','DB_NAME','DB_USER','DB_PASS','APP_PEPPER','GRAPH_TENANT_ID','GRAPH_CLIENT_ID','GRAPH_CLIENT_SECRET','GRAPH_SENDER_EMAIL','GRAPH_SENDER_NAME','APP_URL'] as $k) {
+    $_ENV[$k] = $_ENV[$k] ?? (getenv($k) ?: '');
+}
+
 if (session_status() === PHP_SESSION_NONE) {
     ini_set('session.cookie_httponly', 1);
     ini_set('session.use_only_cookies', 1);
@@ -52,5 +62,5 @@ try {
         PDO::ATTR_EMULATE_PREPARES   => false,
     ]);
 } catch (PDOException $e) {
-    // DB optional — CSV still works
+    error_log('DB connection failed: ' . $e->getMessage());
 }
