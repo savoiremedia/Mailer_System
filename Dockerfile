@@ -33,4 +33,8 @@ RUN touch /var/www/html/mail.log \
     && chmod -R 755 /var/www/html \
     && chmod 666 /var/www/html/mail.log
 
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
 EXPOSE 80
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
