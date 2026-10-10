@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: aadi-mailer
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
+      - key: GRAPH_TENANT_ID
+        sync: false
+      - key: GRAPH_CLIENT_ID
+        sync: false
+      - key: GRAPH_CLIENT_SECRET
+        sync: false
+      - key: GRAPH_SENDER_EMAIL
+        sync: false
+      - key: GRAPH_SENDER_NAME
+        sync: false
+      - key: APP_PEPPER
+        sync: false
+      - key: APP_URL
+        sync: false
+
+  - type: cron
+    name: aadi-mailer-ping
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    schedule: "*/5 * * * *"
+    startCommand: curl -sf "${APP_URL}/api/health.php" || true
+    envVars:
+      - key: APP_URL
+        sync: false
