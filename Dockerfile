@@ -24,6 +24,10 @@ RUN echo '<Directory /var/www/html>\n\
 </Directory>' > /etc/apache2/conf-available/app.conf \
     && a2enconf app
 
+# Pass all environment variables from Docker/Render into Apache → PHP
+RUN echo 'PassEnv DB_HOST DB_PORT DB_NAME DB_USER DB_PASS APP_PEPPER APP_URL' >> /etc/apache2/conf-available/app.conf \
+    && echo 'PassEnv GRAPH_TENANT_ID GRAPH_CLIENT_ID GRAPH_CLIENT_SECRET GRAPH_SENDER_EMAIL GRAPH_SENDER_NAME' >> /etc/apache2/conf-available/app.conf
+
 RUN touch /var/www/html/mail.log \
     && chown -R www-data:www-data /var/www/html \
     && chmod -R 755 /var/www/html \
